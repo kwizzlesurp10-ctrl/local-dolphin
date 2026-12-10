@@ -20,6 +20,8 @@ const tones = {
 let thread = [];
 let turn = 0;
 let busy = false;
+let storyId = crypto.randomUUID();
+const shelf = globalThis.LanternLibrary;
 
 function setStatus(text, kind) {
   status.textContent = text;
@@ -121,6 +123,7 @@ async function submit(text) {
     parseChoices(answer);
     turn += 1;
     turns.textContent = `Turn ${turn}`;
+    remember();
   } catch (err) {
     showError(err.message || "This story table only works on the machine running Ollama.");
     node.remove();
@@ -132,6 +135,93 @@ async function submit(text) {
 
 begin.addEventListener("click", () => {
   submit("Light the lantern and open the first scene. Describe where I am and what I can see.");
+});
+
+function remember() {
+  if (!thread.length) return;
+  shelf.save(localStorage, {
+    id: storyId,
+    title: shelf.titleFrom(thread),
+    tone: tone(),
+    turns: turn,
+    thread,
+  });
+  setStatus("Saved in this browser.", "ok");
+}
+
+function paintLibrary() {
+  const list = document.querySelector("#shelves");
+  list.replaceChildren();
+  for (const entry of shelf.read(localStorage)) {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const meta = document.createElement("small");
+    meta.textContent = `${entry.turns} turns · ${entry.tone}`;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "Open";
+    open.addEventListener("click", () => restore(entry));
+    const file = document.createElement("button");
+    file.type = "button";
+    file.textContent = "Download";
+    file.addEventListener("click", () => download(entry));
+    const drop = document.createElement("button");
+    drop.type = "button";
+    drop.textContent = "Delete";
+    drop.addEventListener("click", () => {
+      shelf.remove(localStorage, entry.id);
+      paintLibrary();
+    });
+    item.append(title, meta, open, file, drop);
+    list.appendChild(item);
+  }
+}
+
+function restore(entry) {
+  thread = entry.thread || [];
+  turn = entry.turns || 0;
+  storyId = entry.id;
+  turns.textContent = `Turn ${turn}`;
+  log.replaceChildren();
+  choices.replaceChildren();
+  for (const message of thread) {
+    const shown = message.role === "user" ? message.content.replace(/^.*The player does this:\s*/, "") : message.content;
+    addBeat(message.role === "user" ? "user" : "assistant", shown);
+  }
+  const last = [...thread].reverse().find((message) => message.role === "assistant");
+  if (last) parseChoices(last.content);
+  document.querySelector("#library").hidden = true;
+  setStatus("Opened from this browser.", "ok");
+}
+
+function download(entry) {
+  const blob = new Blob([shelf.toText(entry)], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${entry.id}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function fresh() {
+  thread = [];
+  turn = 0;
+  storyId = crypto.randomUUID();
+  turns.textContent = "Turn 0";
+  log.replaceChildren();
+  choices.replaceChildren();
+  showError("");
+}
+
+document.querySelector("#save").addEventListener("click", remember);
+document.querySelector("#fresh").addEventListener("click", fresh);
+document.querySelector("#open-library").addEventListener("click", () => {
+  paintLibrary();
+  document.querySelector("#library").hidden = false;
+});
+document.querySelector("#close-library").addEventListener("click", () => {
+  document.querySelector("#library").hidden = true;
 });
 
 form.addEventListener("submit", (event) => {

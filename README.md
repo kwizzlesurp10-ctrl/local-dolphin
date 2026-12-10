@@ -11,6 +11,7 @@ Vercel hosts the page. The page calls `http://127.0.0.1:11434` from the browser.
 - Adult mode is fiction for readers 18 or older. Every character is an adult. No minors.
 - Unhinged mode is still legal fiction. It is not a crime guide.
 - `story.html` is Hollow Lantern, a live text game on `dolphin-story`. The page does not call the prompt filesystem.
+- Saved scenes stay in this browser only. Vercel does not store them. Download copies a text file.
 - `scripts/dolphin_prompt_fs.py` is a companion tool. The pages do not call it.
 
 ## Run

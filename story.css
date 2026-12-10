@@ -113,3 +113,21 @@ input[type="text"], textarea {
 .status.ok { color: var(--moss); }
 .status.bad { color: #e07a62; }
 .error { color: #e07a62; min-height: 1.2rem; }
+
+.library {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(360px, 100%);
+  height: 100vh;
+  overflow: auto;
+  background: #16130f;
+  border-left: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.library-head { display: flex; justify-content: space-between; align-items: center; }
+.library ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.8rem; }
+.library li { border-top: 1px solid var(--line); padding-top: 0.7rem; }
+.library strong { display: block; font-weight: 500; }
+.library small { color: var(--dim); font-family: var(--mono); }

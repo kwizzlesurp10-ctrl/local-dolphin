@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hollow Lantern</title>
-  <link rel="stylesheet" href="story.css?h=17f853be">
+  <link rel="stylesheet" href="story.css?h=9a772215">
 </head>
 <body>
   <div class="shell">
@@ -17,6 +17,7 @@
         <span id="turns">Turn 0</span><br>
         <span id="status">Not checked.</span><br>
         <a href="index.html">Sentence desk</a>
+        <button id="open-library" type="button">Library</button>
       </p>
     </header>
     <section id="log" class="log" aria-live="polite"></section>
@@ -32,12 +33,22 @@
       <div class="say">
         <input id="say" type="text" maxlength="502" placeholder="What do you do?" autocomplete="off">
         <button id="begin" type="button">Light the lantern</button>
+        <button id="save" type="button">Save</button>
+        <button id="fresh" type="button">New</button>
         <button class="primary" type="submit">Do it</button>
       </div>
       <p id="error" class="error"></p>
     </form>
+    <aside id="library" class="library" hidden>
+      <div class="library-head">
+        <p class="mark">saved on this browser</p>
+        <button id="close-library" type="button">Close</button>
+      </div>
+      <ul id="shelves"></ul>
+    </aside>
   </div>
   <script src="budget.js?h=54a98244"></script>
-  <script src="story.js?h=d978c826"></script>
+  <script src="library.js?h=cca66edb"></script>
+  <script src="story.js?h=1587057c"></script>
 </body>
 </html>
