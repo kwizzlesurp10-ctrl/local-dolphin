@@ -74,6 +74,37 @@ function turnGuide() {
   ].join(" ");
 }
 
+function visualPrompt(text) {
+  return String(text || "")
+    .split("\n")
+    .filter((line) => !/^\s*[AB][).:\-]\s+/.test(line))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 240);
+}
+
+async function illustrate(node, text) {
+  if (tone() === "adult") return;
+  const prompt = visualPrompt(text);
+  if (!prompt) return;
+  const frame = document.createElement("img");
+  frame.className = "scene-still";
+  frame.alt = "";
+  node.parentElement?.insertBefore(frame, node.nextSibling);
+  try {
+    const res = await fetch("/api/scene", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+    if (!res.ok) throw new Error("still");
+    frame.src = URL.createObjectURL(await res.blob());
+  } catch {
+    frame.remove();
+  }
+}
+
 function copyText(text, button) {
   const done = () => {
     const previous = button.textContent;
@@ -212,6 +243,7 @@ async function submit(text) {
     const answer = await chat(thread, node);
     thread.push({ role: "assistant", content: answer });
     parseChoices(answer);
+    illustrate(node, answer);
     turn += 1;
     turns.textContent = `Turn ${turn}`;
     remember();

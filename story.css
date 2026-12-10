@@ -80,6 +80,14 @@ h1 { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 500; 
 }
 
 .beat.narrator { color: var(--ink); display: grid; gap: 0.45rem; }
+.beat-text { margin: 0; }
+.scene-still {
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: #100e0b;
+}
 .beat-actions { display: flex; gap: 0.4rem; }
 .beat-actions button {
   background: transparent;
