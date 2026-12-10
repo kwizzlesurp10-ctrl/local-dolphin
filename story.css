@@ -114,6 +114,7 @@ h1 { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 500; 
   display: grid;
   gap: 0.7rem;
 }
+.advanced[hidden] { display: none; }
 .advanced fieldset {
   border: 1px solid var(--line);
   margin: 0;

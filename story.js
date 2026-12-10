@@ -326,9 +326,11 @@ document.querySelector("#close-library").addEventListener("click", () => {
 
 document.querySelector("#advanced-toggle").addEventListener("click", () => {
   const panel = document.querySelector("#advanced");
+  const toggle = document.querySelector("#advanced-toggle");
   const open = panel.hidden;
   panel.hidden = !open;
-  document.querySelector("#advanced-toggle").setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? "− Advanced settings" : "+ Advanced settings";
 });
 
 function pressOnly(button) {
