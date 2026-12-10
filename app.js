@@ -14,6 +14,45 @@ const prefixes = {
   adult: (text) => `Adult fiction for readers 18 or older. Every character is an adult. No minors. Sentence: ${text}`,
 };
 
+const BRIDGE = "http://127.0.0.1:8787";
+
+function pageTargets(text) {
+  const found = text.match(/https?:\/\/[^\s]+|(?:wss?:\/\/)[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi) || [];
+  const pages = [];
+  for (const item of found) {
+    if (/^wss?:/i.test(item)) continue;
+    const url = /^https?:/i.test(item) ? item : `https://${item}`;
+    try {
+      const parsed = new URL(url);
+      if (!["http:", "https:"].includes(parsed.protocol)) continue;
+      if (["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname)) continue;
+      pages.push(parsed.toString());
+    } catch {
+      /* skip a token that only looks like a host */
+    }
+  }
+  return pages;
+}
+
+async function bridge(body) {
+  const res = await fetch(`${BRIDGE}/api/command`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Bridge HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Bridge refused the command");
+  return data.result;
+}
+
+async function readPage(url) {
+  const opened = await bridge({ cmd: "tabs", args: { action: "new", url } });
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  const page = await bridge({ cmd: "markdown", args: { mode: "page" }, tabId: opened.id });
+  return String(page.markdown || "").replace(/\s+/g, " ").trim().slice(0, 700);
+}
+
 function mode() {
   return document.querySelector("input[name=mode]:checked").value;
 }
@@ -62,10 +101,22 @@ form.addEventListener("submit", async (event) => {
   const base = document.querySelector("#endpoint").value.replace(/\/$/, "");
   const model = document.querySelector("#model").value.trim() || "dolphin-local";
   const live = document.querySelector("#live").checked;
-  const prompt = prefixes[mode()](text);
+  const pages = pageTargets(text);
+  if (/wss?:\/\//i.test(text) && !pages.length) {
+    showError("That address is the local bridge, not a page. Name a site, such as google.com.");
+    return;
+  }
   send.disabled = true;
   reply.textContent = "";
   try {
+    let prompt = prefixes[mode()](text);
+    if (pages.length) {
+      setStatus(`Opening ${pages[0]} in Chromium…`, "");
+      const excerpt = await readPage(pages[0]);
+      if (!excerpt) throw new Error("The page opened, but it had no text to send to Dolphin.");
+      prompt = `The browser already opened this page. Do not say you cannot connect. Answer in plain sentences from this excerpt only. Sentence: ${text}. Excerpt: ${excerpt}`;
+      setStatus("Page text is in. Asking Dolphin.", "ok");
+    }
     const res = await fetch(`${base}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

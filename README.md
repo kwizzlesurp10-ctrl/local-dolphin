@@ -21,4 +21,4 @@ If the browser is blocked, allow this site's origin. The server only listens on 
 OLLAMA_ORIGINS=*
 ```
 
-Then open the deployed page on this machine and press Check.
+A web address in the sentence is opened by the local PandaForge bridge at `http://127.0.0.1:8787`. Dolphin never connects. `ws://localhost:8787/ext` is that bridge, not a page.
