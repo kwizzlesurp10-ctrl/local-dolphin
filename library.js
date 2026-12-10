@@ -47,5 +47,9 @@ function toText(entry) {
 }
 
 const api = { KEY, read, save, remove, titleFrom, toText };
-if (typeof module !== "undefined" && module.exports) module.exports = api;
+try {
+  if (typeof module !== "undefined" && module && module.exports) module.exports = api;
+} catch {
+  /* a page hook may define module without a usable exports object */
+}
 if (typeof globalThis !== "undefined") globalThis.LanternLibrary = api;

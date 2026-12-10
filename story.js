@@ -51,8 +51,9 @@ function copyText(text, button) {
 
 function saveBeat(text) {
   const body = String(text || "").trim();
-  if (!body) return;
-  shelf.save(localStorage, {
+  const lib = globalThis.LanternLibrary;
+  if (!body || !lib?.save) return;
+  lib.save(localStorage, {
     id: crypto.randomUUID(),
     title: body.replace(/\s+/g, " ").slice(0, 72),
     tone: tone(),
@@ -191,10 +192,15 @@ begin.addEventListener("click", () => {
 
 function remember() {
   if (!thread.length) return;
+  const lib = globalThis.LanternLibrary;
+  if (!lib?.save) {
+    showError("Library did not load. The text is still on screen.");
+    return;
+  }
   try {
-    shelf.save(localStorage, {
+    lib.save(localStorage, {
       id: storyId,
-      title: shelf.titleFrom(thread),
+      title: lib.titleFrom(thread),
       tone: tone(),
       turns: turn,
       thread,
