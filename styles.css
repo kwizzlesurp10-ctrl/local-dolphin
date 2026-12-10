@@ -107,6 +107,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 #reply {
   min-height: 8rem;
+  max-height: 42vh;
+  overflow: auto;
   white-space: pre-wrap;
   line-height: 1.5;
   font-size: 1.15rem;

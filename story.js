@@ -134,7 +134,7 @@ async function chat(messages, liveNode) {
       const bit = data.message?.content || "";
       full += bit;
       liveNode.textContent = full;
-      log.scrollTop = log.scrollHeight;
+      liveNode.parentElement?.scrollIntoView({ block: "nearest" });
     } catch (err) {
       showError(err.message);
     }
@@ -174,8 +174,8 @@ async function submit(text) {
     remember();
   } catch (err) {
     showError(err.message || "This story table only works on the machine running Ollama.");
-    node.remove();
-    thread.pop();
+    if (!node.textContent.trim()) node.parentElement?.remove();
+    else if (thread.at(-1)?.role !== "assistant") thread.push({ role: "assistant", content: node.textContent });
   } finally {
     busy = false;
   }
@@ -187,14 +187,18 @@ begin.addEventListener("click", () => {
 
 function remember() {
   if (!thread.length) return;
-  shelf.save(localStorage, {
-    id: storyId,
-    title: shelf.titleFrom(thread),
-    tone: tone(),
-    turns: turn,
-    thread,
-  });
-  setStatus("Saved in this browser.", "ok");
+  try {
+    shelf.save(localStorage, {
+      id: storyId,
+      title: shelf.titleFrom(thread),
+      tone: tone(),
+      turns: turn,
+      thread,
+    });
+    setStatus("Saved in this browser.", "ok");
+  } catch (err) {
+    showError(err.message || "Could not save. The text is still on screen.");
+  }
 }
 
 function paintLibrary() {

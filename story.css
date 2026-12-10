@@ -27,9 +27,10 @@ body {
 .shell {
   width: min(880px, calc(100% - 1.5rem));
   margin: 0 auto;
-  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.8rem;
   padding: 1rem 0 1.2rem;
 }
@@ -58,10 +59,11 @@ h1 { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 500; 
 
 .log {
   overflow: auto;
+  min-height: 0;
   padding: 0.4rem 0.2rem 1rem;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.9rem;
-  align-content: end;
 }
 
 .beat {
