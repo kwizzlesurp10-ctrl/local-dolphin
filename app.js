@@ -81,7 +81,6 @@ function takeChunk(line) {
   try {
     const data = JSON.parse(line);
     reply.textContent += data.message?.content || "";
-    reply.scrollIntoView({ block: "nearest" });
   } catch (err) {
     showError(err.message);
   }
@@ -156,7 +155,6 @@ form.addEventListener("submit", async (event) => {
     if (!live) {
       const data = await res.json();
       reply.textContent = data.message?.content || "";
-      reply.scrollIntoView({ block: "nearest" });
       return;
     }
     const reader = res.body.getReader();

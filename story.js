@@ -134,7 +134,11 @@ async function chat(messages, liveNode) {
       const bit = data.message?.content || "";
       full += bit;
       liveNode.textContent = full;
-      liveNode.parentElement?.scrollIntoView({ block: "nearest" });
+      const box = liveNode.parentElement || liveNode;
+      const top = box.offsetTop;
+      const bottom = top + box.offsetHeight;
+      if (top < log.scrollTop) log.scrollTop = Math.max(0, top - 8);
+      else if (bottom > log.scrollTop + log.clientHeight) log.scrollTop = bottom - log.clientHeight + 8;
     } catch (err) {
       showError(err.message);
     }
