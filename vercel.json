@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/scene.js": {
+      "maxDuration": 30
+    }
+  }
+}

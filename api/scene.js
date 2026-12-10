@@ -15,6 +15,7 @@ export default async function handler(req, res) {
   const target = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512`;
   const upstream = await fetch(target, { headers: { Accept: "image/jpeg,image/png" } });
   if (!upstream.ok) {
+    res.setHeader("x-up", String(upstream.status));
     res.status(502).end();
     return;
   }
