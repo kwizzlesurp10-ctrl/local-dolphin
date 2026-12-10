@@ -1,0 +1,24 @@
+# Local Dolphin
+
+A one-sentence desk for the Dolphin model running on this machine.
+
+Vercel hosts the page. The page calls `http://127.0.0.1:11434` from the browser. A Vercel server cannot reach that address, so the reply only works when you open the site on the computer that is running Ollama.
+
+## Limits
+
+- The sentence box stops at 502 characters.
+- The model tag is `dolphin-local`, context 512.
+- Adult mode is fiction for readers 18 or older. Every character is an adult. No minors.
+- Unhinged mode is still legal fiction. It is not a crime guide.
+
+## Run
+
+Ollama must already be the system service. Do not start a second `ollama serve`.
+
+If the browser is blocked, allow this site's origin. The server only listens on localhost, so a wide origin list does not expose the model to the internet.
+
+```
+OLLAMA_ORIGINS=*
+```
+
+Then open the deployed page on this machine and press Check.

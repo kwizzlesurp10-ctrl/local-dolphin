@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Dolphin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="mark">one model · this machine</p>
+      <h1>Local Dolphin</h1>
+      <p class="lede">One sentence in. A live reply from the model on this computer. Vercel only hosts the page. It never sees the model.</p>
+    </header>
+
+    <section class="panel" aria-label="Connection">
+      <label>Ollama
+        <input id="endpoint" value="http://127.0.0.1:11434" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Model
+        <input id="model" value="dolphin-local" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="ping" type="button">Check</button>
+      <p id="status" class="status">Not checked.</p>
+    </section>
+
+    <form id="ask">
+      <div class="modes" role="radiogroup" aria-label="Reply style">
+        <label><input type="radio" name="mode" value="direct" checked> Direct</label>
+        <label><input type="radio" name="mode" value="creative"> Creative</label>
+        <label><input type="radio" name="mode" value="unhinged"> Unhinged</label>
+        <label><input type="radio" name="mode" value="adult"> Adult 18+</label>
+      </div>
+      <label class="gate">
+        <input id="adult-ok" type="checkbox">
+        I am 18 or older. Adult mode is fiction. Every character is an adult. No minors.
+      </label>
+      <label class="sentence-label" for="sentence">Sentence</label>
+      <textarea id="sentence" maxlength="502" rows="4" placeholder="One sentence. 502 characters max." required></textarea>
+      <div class="row">
+        <p id="count">0 / 502</p>
+        <label class="live"><input id="live" type="checkbox" checked> Live</label>
+        <button id="send" type="submit">Ask Dolphin</button>
+      </div>
+    </form>
+
+    <article id="reply" aria-live="polite"></article>
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
