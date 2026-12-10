@@ -1,4 +1,5 @@
 const MAX = 502;
+const B = globalThis.DolphinBudget;
 const sentence = document.querySelector("#sentence");
 const count = document.querySelector("#count");
 const form = document.querySelector("#ask");
@@ -6,6 +7,7 @@ const reply = document.querySelector("#reply");
 const error = document.querySelector("#error");
 const status = document.querySelector("#status");
 const send = document.querySelector("#send");
+const BRIDGE = "http://127.0.0.1:8787";
 
 const prefixes = {
   direct: (text) => text,
@@ -13,45 +15,6 @@ const prefixes = {
   unhinged: (text) => `Write a bold fictional take on this sentence. Stay legal. No minors. No crime instructions. Sentence: ${text}`,
   adult: (text) => `Adult fiction for readers 18 or older. Every character is an adult. No minors. Sentence: ${text}`,
 };
-
-const BRIDGE = "http://127.0.0.1:8787";
-
-function pageTargets(text) {
-  const found = text.match(/https?:\/\/[^\s]+|(?:wss?:\/\/)[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi) || [];
-  const pages = [];
-  for (const item of found) {
-    if (/^wss?:/i.test(item)) continue;
-    const url = /^https?:/i.test(item) ? item : `https://${item}`;
-    try {
-      const parsed = new URL(url);
-      if (!["http:", "https:"].includes(parsed.protocol)) continue;
-      if (["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname)) continue;
-      pages.push(parsed.toString());
-    } catch {
-      /* skip a token that only looks like a host */
-    }
-  }
-  return pages;
-}
-
-async function bridge(body) {
-  const res = await fetch(`${BRIDGE}/api/command`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Bridge HTTP ${res.status}`);
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || "Bridge refused the command");
-  return data.result;
-}
-
-async function readPage(url) {
-  const opened = await bridge({ cmd: "tabs", args: { action: "new", url } });
-  await new Promise((resolve) => setTimeout(resolve, 2500));
-  const page = await bridge({ cmd: "markdown", args: { mode: "page" }, tabId: opened.id });
-  return String(page.markdown || "").replace(/\s+/g, " ").trim().slice(0, 700);
-}
 
 function mode() {
   return document.querySelector("input[name=mode]:checked").value;
@@ -67,6 +30,62 @@ function setStatus(message, kind) {
   status.className = `status ${kind || ""}`;
 }
 
+function chatBody(model, messages, stream) {
+  return {
+    model,
+    stream,
+    keep_alive: "5m",
+    options: { num_ctx: B.NUM_CTX },
+    messages,
+  };
+}
+
+async function bridge(body) {
+  let res;
+  try {
+    res = await fetch(`${BRIDGE}/api/command`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("The local bridge at 127.0.0.1:8787 is down. Dolphin was not asked to connect.");
+  }
+  if (!res.ok) throw new Error("The local bridge at 127.0.0.1:8787 is down. Dolphin was not asked to connect.");
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Bridge refused the command");
+  return data.result;
+}
+
+async function readPage(url) {
+  const opened = await bridge({ cmd: "tabs", args: { action: "new", url } });
+  const started = Date.now();
+  let markdown = "";
+  while (Date.now() - started < 8000) {
+    const page = await bridge({ cmd: "markdown", args: { mode: "page" }, tabId: opened.id });
+    markdown = String(page.markdown || "").replace(/\s+/g, " ").trim();
+    if (markdown.length > 40) break;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  try {
+    await bridge({ cmd: "tabs", args: { action: "close", id: opened.id } });
+  } catch {
+    /* excerpt already copied */
+  }
+  if (!markdown) throw new Error("The page did not produce text within 8 seconds. Dolphin was not asked to connect.");
+  return markdown;
+}
+
+function takeChunk(line) {
+  if (!line.trim()) return;
+  try {
+    const data = JSON.parse(line);
+    reply.textContent += data.message?.content || "";
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
 sentence.addEventListener("input", () => {
   count.textContent = `${sentence.value.length} / ${MAX}`;
 });
@@ -74,14 +93,23 @@ sentence.addEventListener("input", () => {
 document.querySelector("#ping").addEventListener("click", async () => {
   showError("");
   const base = document.querySelector("#endpoint").value.replace(/\/$/, "");
+  const model = document.querySelector("#model").value.trim() || "dolphin-local";
   try {
     const res = await fetch(`${base}/api/version`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    setStatus(`Ollama ${data.version} on this machine.`, "ok");
-  } catch (err) {
+    await fetch(`${base}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...chatBody(model, [{ role: "user", content: "hi" }], false),
+        options: { num_ctx: B.NUM_CTX, num_predict: 1 },
+      }),
+    });
+    setStatus(`Ollama ${data.version} on this machine. Model warmed.`, "ok");
+  } catch {
     setStatus("Cannot reach Ollama from this page.", "bad");
-    showError(`${err.message}. The page must be opened on the machine running Ollama, and OLLAMA_ORIGINS must allow this site.`);
+    showError("This desk only works on the machine running Ollama.");
   }
 });
 
@@ -101,7 +129,7 @@ form.addEventListener("submit", async (event) => {
   const base = document.querySelector("#endpoint").value.replace(/\/$/, "");
   const model = document.querySelector("#model").value.trim() || "dolphin-local";
   const live = document.querySelector("#live").checked;
-  const pages = pageTargets(text);
+  const pages = B.pageTargets(text);
   if (/wss?:\/\//i.test(text) && !pages.length) {
     showError("That address is the local bridge, not a page. Name a site, such as google.com.");
     return;
@@ -109,23 +137,19 @@ form.addEventListener("submit", async (event) => {
   send.disabled = true;
   reply.textContent = "";
   try {
-    let prompt = prefixes[mode()](text);
+    const styled = prefixes[mode()](text);
+    let prompt = styled;
     if (pages.length) {
       setStatus(`Opening ${pages[0]} in Chromium…`, "");
-      const excerpt = await readPage(pages[0]);
-      if (!excerpt) throw new Error("The page opened, but it had no text to send to Dolphin.");
-      prompt = `The browser already opened this page. Do not say you cannot connect. Answer in plain sentences from this excerpt only. Sentence: ${text}. Excerpt: ${excerpt}`;
+      const excerpt = B.capExcerpt(text, styled, await readPage(pages[0]));
+      if (!excerpt) throw new Error("The page text does not fit beside this sentence. Dolphin was not asked.");
+      prompt = `${styled}\nThe browser already opened this page. Do not say you cannot connect. Use only this excerpt: ${excerpt}`;
       setStatus("Page text is in. Asking Dolphin.", "ok");
     }
     const res = await fetch(`${base}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: live,
-        keep_alive: "5m",
-        messages: [{ role: "user", content: prompt }],
-      }),
+      body: JSON.stringify(chatBody(model, [{ role: "user", content: prompt }], live)),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     if (!live) {
@@ -142,12 +166,9 @@ form.addEventListener("submit", async (event) => {
       buffer += decoder.decode(chunk.value, { stream: true });
       const lines = buffer.split("\n");
       buffer = lines.pop() || "";
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        const data = JSON.parse(line);
-        reply.textContent += data.message?.content || "";
-      }
+      for (const line of lines) takeChunk(line);
     }
+    takeChunk(buffer);
   } catch (err) {
     showError(err.message);
   } finally {

@@ -6,10 +6,11 @@ Vercel hosts the page. The page calls `http://127.0.0.1:11434` from the browser.
 
 ## Limits
 
-- The sentence box stops at 502 characters.
-- The model tag is `dolphin-local`, context 512.
+- The sentence box stops at 502 characters. The model window is 2048 tokens. A page excerpt is cut so the sentence, style, and reply reserve still fit.
+- The model tag is `dolphin-local`.
 - Adult mode is fiction for readers 18 or older. Every character is an adult. No minors.
 - Unhinged mode is still legal fiction. It is not a crime guide.
+- `scripts/dolphin_prompt_fs.py` is a companion tool. This page does not call it.
 
 ## Run
 
@@ -21,4 +22,4 @@ If the browser is blocked, allow this site's origin. The server only listens on 
 OLLAMA_ORIGINS=*
 ```
 
-A web address in the sentence is opened by the local PandaForge bridge at `http://127.0.0.1:8787`. Dolphin never connects. `ws://localhost:8787/ext` is that bridge, not a page.
+A web address in the sentence is opened by the local PandaForge bridge at `http://127.0.0.1:8787`, then the tab is closed. Dolphin never connects. If that bridge is down, the page says so and does not ask the model. `ws://localhost:8787/ext` is the bridge, not a page. This desk only works on the machine running Ollama.
