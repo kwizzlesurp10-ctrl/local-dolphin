@@ -36,13 +36,61 @@ function tone() {
   return document.querySelector("input[name=tone]:checked").value;
 }
 
+function copyText(text, button) {
+  const done = () => {
+    const previous = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = previous; }, 900);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => showError("Copy failed."));
+    return;
+  }
+  showError("Copy is not available in this browser.");
+}
+
+function saveBeat(text) {
+  const body = String(text || "").trim();
+  if (!body) return;
+  shelf.save(localStorage, {
+    id: crypto.randomUUID(),
+    title: body.replace(/\s+/g, " ").slice(0, 72),
+    tone: tone(),
+    turns: 1,
+    thread: [{ role: "assistant", content: body }],
+  });
+  setStatus("Response saved in this browser.", "ok");
+}
+
 function addBeat(role, text) {
-  const node = document.createElement("p");
-  node.className = `beat ${role === "user" ? "you" : "narrator"}`;
-  node.textContent = text;
-  log.appendChild(node);
+  if (role !== "assistant") {
+    const node = document.createElement("p");
+    node.className = "beat you";
+    node.textContent = text;
+    log.appendChild(node);
+    log.scrollTop = log.scrollHeight;
+    return node;
+  }
+  const wrap = document.createElement("article");
+  wrap.className = "beat narrator";
+  const body = document.createElement("p");
+  body.className = "beat-text";
+  body.textContent = text;
+  const actions = document.createElement("div");
+  actions.className = "beat-actions";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.addEventListener("click", () => copyText(body.textContent, copy));
+  const keep = document.createElement("button");
+  keep.type = "button";
+  keep.textContent = "Save";
+  keep.addEventListener("click", () => saveBeat(body.textContent));
+  actions.append(copy, keep);
+  wrap.append(body, actions);
+  log.appendChild(wrap);
   log.scrollTop = log.scrollHeight;
-  return node;
+  return body;
 }
 
 function parseChoices(text) {

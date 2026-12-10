@@ -117,6 +117,17 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   color: var(--muted);
 }
 
+.reply-actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.reply-actions button {
+  background: transparent;
+  color: var(--amber);
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
 .error { color: var(--danger); }
 
 .status.ok { color: #b7c99a; }

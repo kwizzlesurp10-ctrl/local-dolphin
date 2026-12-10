@@ -175,3 +175,31 @@ form.addEventListener("submit", async (event) => {
     send.disabled = false;
   }
 });
+
+document.querySelector("#copy-reply").addEventListener("click", () => {
+  const text = reply.textContent.trim();
+  const button = document.querySelector("#copy-reply");
+  if (!text) return;
+  const done = () => {
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = "Copy"; }, 900);
+  };
+  if (!navigator.clipboard?.writeText) {
+    showError("Copy is not available in this browser.");
+    return;
+  }
+  navigator.clipboard.writeText(text).then(done).catch(() => showError("Copy failed."));
+});
+
+document.querySelector("#save-reply").addEventListener("click", () => {
+  const text = reply.textContent.trim();
+  if (!text || !globalThis.LanternLibrary) return;
+  globalThis.LanternLibrary.save(localStorage, {
+    id: crypto.randomUUID(),
+    title: text.replace(/\s+/g, " ").slice(0, 72),
+    tone: mode(),
+    turns: 1,
+    thread: [{ role: "assistant", content: text }],
+  });
+  setStatus("Response saved in this browser.", "ok");
+});

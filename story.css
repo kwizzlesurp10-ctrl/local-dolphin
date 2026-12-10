@@ -77,7 +77,15 @@ h1 { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 500; 
   padding-left: 0.7rem;
 }
 
-.beat.narrator { color: var(--ink); }
+.beat.narrator { color: var(--ink); display: grid; gap: 0.45rem; }
+.beat-actions { display: flex; gap: 0.4rem; }
+.beat-actions button {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
 
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
 
