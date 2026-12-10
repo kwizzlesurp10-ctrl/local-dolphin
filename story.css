@@ -109,6 +109,21 @@ h1 { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 500; 
 .tones, .say { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
 .say { margin-top: 0.7rem; }
 
+.advanced {
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.advanced fieldset {
+  border: 1px solid var(--line);
+  margin: 0;
+  padding: 0.55rem 0.7rem 0.7rem;
+}
+.advanced legend { color: var(--dim); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.picks { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.picks button[aria-pressed="true"] { background: var(--gold); color: #1a140e; }
+#length { width: 100%; accent-color: var(--gold); }
+
 input[type="text"], textarea {
   flex: 1;
   min-width: 12rem;

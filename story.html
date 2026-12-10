@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hollow Lantern</title>
-  <link rel="stylesheet" href="story.css?h=78ffa739">
+  <link rel="stylesheet" href="story.css?h=cc7fd32d">
 </head>
 <body>
   <div class="shell">
@@ -29,6 +29,42 @@
         <label><input type="radio" name="tone" value="adult"> Adult 18+</label>
       </div>
       <label class="gate"><input id="adult-ok" type="checkbox"> I am 18 or older. Adult scenes are fiction. Every character is an adult. No minors.</label>
+      <button id="advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced">Advanced options</button>
+      <div id="advanced" class="advanced" hidden>
+        <fieldset>
+          <legend>Detail</legend>
+          <div class="picks" role="radiogroup" aria-label="Detail">
+            <button type="button" data-group="detail" data-value="brief">Brief</button>
+            <button type="button" data-group="detail" data-value="full" aria-pressed="true">Full</button>
+            <button type="button" data-group="detail" data-value="rich">Rich</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Length <span id="length-readout">250 words</span></legend>
+          <input id="length" type="range" min="120" max="400" step="10" value="250">
+          <div class="picks" role="radiogroup" aria-label="Length stops">
+            <button type="button" data-length="120">120</button>
+            <button type="button" data-length="250" aria-pressed="true">250</button>
+            <button type="button" data-length="400">400</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Senses</legend>
+          <div class="picks" role="radiogroup" aria-label="Senses">
+            <button type="button" data-group="senses" data-value="off">Off</button>
+            <button type="button" data-group="senses" data-value="some" aria-pressed="true">Some</button>
+            <button type="button" data-group="senses" data-value="rich">Rich</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Pace</legend>
+          <div class="picks" role="radiogroup" aria-label="Pace">
+            <button type="button" data-group="pace" data-value="tight">Tight</button>
+            <button type="button" data-group="pace" data-value="steady" aria-pressed="true">Steady</button>
+            <button type="button" data-group="pace" data-value="lingering">Lingering</button>
+          </div>
+        </fieldset>
+      </div>
       <div id="choices" class="choices"></div>
       <div class="say">
         <input id="say" type="text" maxlength="502" placeholder="What do you do?" autocomplete="off">
@@ -49,6 +85,6 @@
   </div>
   <script src="budget.js?h=54a98244"></script>
   <script src="library.js?h=e5ab71bc"></script>
-  <script src="story.js?h=b599c451"></script>
+  <script src="story.js?h=cc7d391c"></script>
 </body>
 </html>

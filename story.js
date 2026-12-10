@@ -17,6 +17,23 @@ const tones = {
   adult: "Adult fiction. Every character is an adult. No minors.",
 };
 
+const detailLines = {
+  brief: "Keep the turn near the requested word count.",
+  full: "Use concrete nouns. Show the place before the choice.",
+  rich: "Before the choices, name the light, a sound, a smell, and one thing the player can touch.",
+};
+const senseLines = {
+  off: "Do not pile on senses.",
+  some: "Include two sensory details.",
+  rich: "Include light, sound, smell, and touch.",
+};
+const paceLines = {
+  tight: "Move the scene quickly.",
+  steady: "Keep a steady pace.",
+  lingering: "Linger on the place before the choices.",
+};
+const predictFor = { brief: 220, full: 450, rich: 700 };
+
 let thread = [];
 let turn = 0;
 let busy = false;
@@ -34,6 +51,27 @@ function showError(text) {
 
 function tone() {
   return document.querySelector("input[name=tone]:checked").value;
+}
+
+function picked(group) {
+  return document.querySelector(`[data-group="${group}"][aria-pressed="true"]`)?.dataset.value;
+}
+
+function wordCount() {
+  return Number(document.querySelector("#length").value);
+}
+
+function turnGuide() {
+  const words = wordCount();
+  const detail = picked("detail");
+  return [
+    tones[tone()],
+    `Write about ${words} words.`,
+    detailLines[detail],
+    senseLines[picked("senses")],
+    paceLines[picked("pace")],
+    "End with exactly two choices, labeled A and B. No minors.",
+  ].join(" ");
 }
 
 function copyText(text, button) {
@@ -119,7 +157,7 @@ async function chat(messages, liveNode) {
       model: MODEL,
       stream: true,
       keep_alive: "5m",
-      options: { num_ctx: B.NUM_CTX },
+      options: { num_ctx: B.NUM_CTX, num_predict: predictFor[picked("detail")] || 450 },
       messages: fitted.messages,
     }),
   });
@@ -167,7 +205,7 @@ async function submit(text) {
   showError("");
   say.value = "";
   addBeat("user", action);
-  const prompt = `${tones[tone()]} The player does this: ${action}`;
+  const prompt = `${turnGuide()} The player does this: ${action}`;
   thread.push({ role: "user", content: prompt });
   const node = addBeat("assistant", "");
   try {
@@ -284,6 +322,46 @@ document.querySelector("#open-library").addEventListener("click", () => {
 });
 document.querySelector("#close-library").addEventListener("click", () => {
   document.querySelector("#library").hidden = true;
+});
+
+document.querySelector("#advanced-toggle").addEventListener("click", () => {
+  const panel = document.querySelector("#advanced");
+  const open = panel.hidden;
+  panel.hidden = !open;
+  document.querySelector("#advanced-toggle").setAttribute("aria-expanded", String(open));
+});
+
+function pressOnly(button) {
+  const group = button.dataset.group;
+  document.querySelectorAll(`[data-group="${group}"]`).forEach((item) => {
+    item.setAttribute("aria-pressed", item === button ? "true" : "false");
+  });
+}
+
+document.querySelectorAll("[data-group]").forEach((button) => {
+  button.addEventListener("click", () => {
+    pressOnly(button);
+    if (button.dataset.group === "detail") {
+      const words = { brief: 120, full: 250, rich: 400 }[button.dataset.value];
+      const slider = document.querySelector("#length");
+      slider.value = String(words);
+      slider.dispatchEvent(new Event("input"));
+    }
+  });
+});
+
+const length = document.querySelector("#length");
+length.addEventListener("input", () => {
+  document.querySelector("#length-readout").textContent = `${length.value} words`;
+  document.querySelectorAll("[data-length]").forEach((button) => {
+    button.setAttribute("aria-pressed", button.dataset.length === length.value ? "true" : "false");
+  });
+});
+document.querySelectorAll("[data-length]").forEach((button) => {
+  button.addEventListener("click", () => {
+    length.value = button.dataset.length;
+    length.dispatchEvent(new Event("input"));
+  });
 });
 
 form.addEventListener("submit", (event) => {
