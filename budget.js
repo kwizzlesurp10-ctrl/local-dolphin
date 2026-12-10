@@ -42,6 +42,15 @@ function pageTargets(text) {
   return pages;
 }
 
-const api = { NUM_CTX, RESERVE, SYSTEM_TOKENS, OVERHEAD, estimateTokens, capExcerpt, pageTargets };
+function fitMessages(messages) {
+  const system = messages.filter((message) => message.role === "system");
+  let rest = messages.filter((message) => message.role !== "system");
+  const cost = (list) => list.reduce((sum, message) => sum + estimateTokens(message.content) + 8, 0);
+  const base = SYSTEM_TOKENS + OVERHEAD + RESERVE + cost(system);
+  while (rest.length && base + cost(rest) > NUM_CTX) rest = rest.slice(1);
+  return { messages: [...system, ...rest], used: base + cost(rest) };
+}
+
+const api = { NUM_CTX, RESERVE, SYSTEM_TOKENS, OVERHEAD, estimateTokens, capExcerpt, pageTargets, fitMessages };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (typeof globalThis !== "undefined") globalThis.DolphinBudget = api;

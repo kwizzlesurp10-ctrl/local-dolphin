@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hollow Lantern</title>
+  <link rel="stylesheet" href="story.css?h=17f853be">
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div>
+        <p class="mark">local text game</p>
+        <h1>Hollow Lantern</h1>
+      </div>
+      <p class="meta">
+        <span id="turns">Turn 0</span><br>
+        <span id="status">Not checked.</span><br>
+        <a href="index.html">Sentence desk</a>
+      </p>
+    </header>
+    <section id="log" class="log" aria-live="polite"></section>
+    <form id="dock" class="dock">
+      <div class="tones" role="radiogroup" aria-label="Tone">
+        <label><input type="radio" name="tone" value="adventure" checked> Adventure</label>
+        <label><input type="radio" name="tone" value="creative"> Creative</label>
+        <label><input type="radio" name="tone" value="unhinged"> Unhinged</label>
+        <label><input type="radio" name="tone" value="adult"> Adult 18+</label>
+      </div>
+      <label class="gate"><input id="adult-ok" type="checkbox"> I am 18 or older. Adult scenes are fiction. Every character is an adult. No minors.</label>
+      <div id="choices" class="choices"></div>
+      <div class="say">
+        <input id="say" type="text" maxlength="502" placeholder="What do you do?" autocomplete="off">
+        <button id="begin" type="button">Light the lantern</button>
+        <button class="primary" type="submit">Do it</button>
+      </div>
+      <p id="error" class="error"></p>
+    </form>
+  </div>
+  <script src="budget.js?h=54a98244"></script>
+  <script src="story.js?h=d978c826"></script>
+</body>
+</html>

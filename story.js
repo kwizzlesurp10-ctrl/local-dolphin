@@ -1,0 +1,148 @@
+const B = globalThis.DolphinBudget;
+const ENDPOINT = "http://127.0.0.1:11434";
+const MODEL = "dolphin-story";
+const log = document.querySelector("#log");
+const choices = document.querySelector("#choices");
+const say = document.querySelector("#say");
+const error = document.querySelector("#error");
+const status = document.querySelector("#status");
+const turns = document.querySelector("#turns");
+const form = document.querySelector("#dock");
+const begin = document.querySelector("#begin");
+
+const tones = {
+  adventure: "Keep the scene adventurous and grounded.",
+  creative: "Lean strange and imaginative, still coherent.",
+  unhinged: "Make it bold and strange. Stay legal. No minors. No crime instructions.",
+  adult: "Adult fiction. Every character is an adult. No minors.",
+};
+
+let thread = [];
+let turn = 0;
+let busy = false;
+
+function setStatus(text, kind) {
+  status.textContent = text;
+  status.className = kind || "";
+}
+
+function showError(text) {
+  error.textContent = text || "";
+}
+
+function tone() {
+  return document.querySelector("input[name=tone]:checked").value;
+}
+
+function addBeat(role, text) {
+  const node = document.createElement("p");
+  node.className = `beat ${role === "user" ? "you" : "narrator"}`;
+  node.textContent = text;
+  log.appendChild(node);
+  log.scrollTop = log.scrollHeight;
+  return node;
+}
+
+function parseChoices(text) {
+  const found = [];
+  for (const line of text.split("\n")) {
+    const match = line.match(/^\s*([AB])[).:\-]\s+(.+)$/);
+    if (match) found.push({ key: match[1], text: match[2].trim() });
+  }
+  choices.replaceChildren();
+  for (const choice of found) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${choice.key}. ${choice.text}`;
+    button.addEventListener("click", () => submit(choice.text));
+    choices.appendChild(button);
+  }
+}
+
+async function chat(messages, liveNode) {
+  const fitted = B.fitMessages(messages);
+  const res = await fetch(`${ENDPOINT}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODEL,
+      stream: true,
+      keep_alive: "5m",
+      options: { num_ctx: B.NUM_CTX },
+      messages: fitted.messages,
+    }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let full = "";
+  const take = (line) => {
+    if (!line.trim()) return;
+    try {
+      const data = JSON.parse(line);
+      const bit = data.message?.content || "";
+      full += bit;
+      liveNode.textContent = full;
+      log.scrollTop = log.scrollHeight;
+    } catch (err) {
+      showError(err.message);
+    }
+  };
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+    for (const line of lines) take(line);
+  }
+  take(buffer);
+  return full;
+}
+
+async function submit(text) {
+  const action = text.trim();
+  if (!action || busy) return;
+  if (tone() === "adult" && !document.querySelector("#adult-ok").checked) {
+    showError("Adult tone stays off until you confirm you are 18 or older.");
+    return;
+  }
+  busy = true;
+  showError("");
+  say.value = "";
+  addBeat("user", action);
+  const prompt = `${tones[tone()]} The player does this: ${action}`;
+  thread.push({ role: "user", content: prompt });
+  const node = addBeat("assistant", "");
+  try {
+    const answer = await chat(thread, node);
+    thread.push({ role: "assistant", content: answer });
+    parseChoices(answer);
+    turn += 1;
+    turns.textContent = `Turn ${turn}`;
+  } catch (err) {
+    showError(err.message || "This story table only works on the machine running Ollama.");
+    node.remove();
+    thread.pop();
+  } finally {
+    busy = false;
+  }
+}
+
+begin.addEventListener("click", () => {
+  submit("Light the lantern and open the first scene. Describe where I am and what I can see.");
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submit(say.value);
+});
+
+fetch(`${ENDPOINT}/api/version`)
+  .then((res) => res.json())
+  .then((data) => setStatus(`Ollama ${data.version}. Narrator ready.`, "ok"))
+  .catch(() => {
+    setStatus("No local model.", "bad");
+    showError("This story table only works on the machine running Ollama.");
+  });

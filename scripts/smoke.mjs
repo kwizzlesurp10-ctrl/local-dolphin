@@ -17,4 +17,12 @@ assert.deepEqual(b.pageTargets("see e.g. notes"), []);
 assert.deepEqual(b.pageTargets("connect to google.com"), ["https://google.com"]);
 assert.deepEqual(b.pageTargets("connect to ws://localhost:8787/ext"), []);
 
-console.log(`ok budget=${total} excerpt_chars=${capped.length}`);
+const long = [];
+for (let i = 0; i < 40; i += 1) long.push({ role: i % 2 ? "assistant" : "user", content: "word ".repeat(80) });
+const fitted = b.fitMessages(long);
+const fittedCost = fitted.messages.reduce((sum, message) => sum + b.estimateTokens(message.content) + 8, 0);
+assert.ok(fitted.used <= b.NUM_CTX, `history ${fitted.used} exceeds ${b.NUM_CTX}`);
+assert.ok(fitted.messages.length < long.length, "history was not trimmed");
+assert.ok(fitted.messages.at(-1).content === long.at(-1).content, "newest turn was dropped");
+
+console.log(`ok budget=${total} excerpt_chars=${capped.length} history=${fitted.messages.length}`);

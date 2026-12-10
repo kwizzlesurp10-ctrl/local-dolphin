@@ -51,6 +51,7 @@ h1 {
 }
 
 .lede { max-width: 38rem; line-height: 1.45; }
+a { color: var(--amber); }
 
 .panel, form, #reply {
   margin-top: 1.4rem;
