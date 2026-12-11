@@ -105,12 +105,19 @@ async function illustrate(node, action, reply) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
-      if (!res.ok) throw new Error("still");
+      if (!res.ok) {
+        const wait = Number(res.headers.get("x-wait") || res.headers.get("retry-after") || 45);
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, Math.min(Math.max(wait, 16), 45) * 1000));
+          continue;
+        }
+        throw new Error("still");
+      }
       frame.src = URL.createObjectURL(await res.blob());
       frame.scrollIntoView({ block: "nearest" });
       return;
     } catch {
-      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 8000));
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 45000));
     }
   }
   frame.remove();

@@ -16,6 +16,9 @@ export default async function handler(req, res) {
   const upstream = await fetch(target, { headers: { Accept: "image/jpeg,image/png" } });
   if (!upstream.ok) {
     res.setHeader("x-up", String(upstream.status));
+    const wait = upstream.headers.get("retry-after") || "45";
+    res.setHeader("Retry-After", wait);
+    res.setHeader("x-wait", wait);
     res.status(502).end();
     return;
   }
