@@ -74,35 +74,46 @@ function turnGuide() {
   ].join(" ");
 }
 
-function visualPrompt(text) {
-  return String(text || "")
+function visualPrompt(action, reply) {
+  const path = String(action || "").replace(/\s+/g, " ").trim();
+  const scene = String(reply || "")
     .split("\n")
     .filter((line) => !/^\s*[AB][).:\-]\s+/.test(line))
     .join(" ")
     .replace(/\s+/g, " ")
-    .trim()
+    .trim();
+  const explicit = /\b(sex|nude|naked|cock|pussy|fuck|cum|orgasm|penis|vagina|breasts?|nipples?)\b/i;
+  const safePath = explicit.test(path) ? "a lantern-lit path, two adults walking, clothed" : path;
+  const safeScene = tone() === "adult" || explicit.test(scene) ? "" : scene.slice(0, 120);
+  return [safePath, safeScene, "painterly illustration of that path, no text, no minors"]
+    .filter(Boolean)
+    .join(". ")
     .slice(0, 240);
 }
 
-async function illustrate(node, text) {
-  if (tone() === "adult") return;
-  const prompt = visualPrompt(text);
+async function illustrate(node, action, reply) {
+  const prompt = visualPrompt(action, reply);
   if (!prompt) return;
   const frame = document.createElement("img");
   frame.className = "scene-still";
   frame.alt = "";
   node.parentElement?.insertBefore(frame, node.nextSibling);
-  try {
-    const res = await fetch("/api/scene", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt }),
-    });
-    if (!res.ok) throw new Error("still");
-    frame.src = URL.createObjectURL(await res.blob());
-  } catch {
-    frame.remove();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch("/api/scene", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      if (!res.ok) throw new Error("still");
+      frame.src = URL.createObjectURL(await res.blob());
+      frame.scrollIntoView({ block: "nearest" });
+      return;
+    } catch {
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 8000));
+    }
   }
+  frame.remove();
 }
 
 function copyText(text, button) {
@@ -243,7 +254,7 @@ async function submit(text) {
     const answer = await chat(thread, node);
     thread.push({ role: "assistant", content: answer });
     parseChoices(answer);
-    illustrate(node, answer);
+    illustrate(node, action, answer);
     turn += 1;
     turns.textContent = `Turn ${turn}`;
     remember();
