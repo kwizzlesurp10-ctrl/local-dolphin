@@ -51,6 +51,6 @@ function fitMessages(messages) {
   return { messages: [...system, ...rest], used: base + cost(rest) };
 }
 
-const api = { NUM_CTX, RESERVE, SYSTEM_TOKENS, OVERHEAD, estimateTokens, capExcerpt, pageTargets, fitMessages };
-if (typeof module !== "undefined" && module.exports) module.exports = api;
-if (typeof globalThis !== "undefined") globalThis.DolphinBudget = api;
+const budgetApi = { NUM_CTX, RESERVE, SYSTEM_TOKENS, OVERHEAD, estimateTokens, capExcerpt, pageTargets, fitMessages };
+if (typeof module !== "undefined" && module.exports) module.exports = budgetApi;
+if (typeof globalThis !== "undefined") globalThis.DolphinBudget = budgetApi;

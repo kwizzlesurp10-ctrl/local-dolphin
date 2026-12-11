@@ -46,10 +46,10 @@ function toText(entry) {
   }).join("\n\n");
 }
 
-const api = { KEY, read, save, remove, titleFrom, toText };
+const lanternApi = { KEY, read, save, remove, titleFrom, toText };
 try {
-  if (typeof module !== "undefined" && module && module.exports) module.exports = api;
+  if (typeof module !== "undefined" && module && module.exports) module.exports = lanternApi;
 } catch {
   /* a page hook may define module without a usable exports object */
 }
-if (typeof globalThis !== "undefined") globalThis.LanternLibrary = api;
+if (typeof globalThis !== "undefined") globalThis.LanternLibrary = lanternApi;
