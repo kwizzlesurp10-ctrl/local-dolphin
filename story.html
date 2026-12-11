@@ -4,87 +4,106 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hollow Lantern</title>
-  <link rel="stylesheet" href="story.css?h=1f4f0625">
+  <link rel="stylesheet" href="story.css?h=70da9cf0">
 </head>
 <body>
-  <div class="shell">
-    <header class="top">
-      <div>
-        <p class="mark">local text game</p>
-        <h1>Hollow Lantern</h1>
-      </div>
+  <div class="deck">
+    <nav class="rail" aria-label="Deck">
+      <p class="mark">local text game</p>
+      <h1>Hollow Lantern</h1>
       <p class="meta">
         <span id="turns">Turn 0</span><br>
-        <span id="status">Not checked.</span><br>
-        <a href="index.html">Sentence desk</a>
-        <button id="open-library" type="button">Library</button>
+        <span id="status">Not checked.</span>
       </p>
-    </header>
-    <section id="log" class="log" aria-live="polite"></section>
-    <form id="dock" class="dock">
-      <div class="tones" role="radiogroup" aria-label="Tone">
-        <label><input type="radio" name="tone" value="adventure" checked> Adventure</label>
-        <label><input type="radio" name="tone" value="creative"> Creative</label>
-        <label><input type="radio" name="tone" value="unhinged"> Unhinged</label>
-        <label><input type="radio" name="tone" value="adult"> Adult 18+</label>
-      </div>
-      <label class="gate"><input id="adult-ok" type="checkbox"> I am 18 or older. Adult scenes are fiction. Every character is an adult. No minors.</label>
-      <button id="advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced">+ Advanced settings</button>
-      <div id="advanced" class="advanced" hidden>
-        <fieldset>
-          <legend>Detail</legend>
-          <div class="picks" role="radiogroup" aria-label="Detail">
-            <button type="button" data-group="detail" data-value="brief">Brief</button>
-            <button type="button" data-group="detail" data-value="full" aria-pressed="true">Full</button>
-            <button type="button" data-group="detail" data-value="rich">Rich</button>
+      <button id="fresh" class="primary" type="button">New story</button>
+      <button id="add-column" type="button">Add column</button>
+      <a href="index.html">Sentence desk</a>
+      <p class="rail-label">Decks</p>
+      <aside id="library" class="library">
+        <div class="library-head">
+          <button id="open-library" type="button">Refresh</button>
+          <button id="close-library" type="button">Hide</button>
+        </div>
+        <ul id="shelves"></ul>
+      </aside>
+    </nav>
+    <div class="board" id="board">
+      <section class="column" aria-labelledby="ask-title">
+        <header class="col-head"><h2 id="ask-title">Ask</h2></header>
+        <form id="dock" class="dock">
+          <div class="tones" role="radiogroup" aria-label="Tone">
+            <label><input type="radio" name="tone" value="adventure" checked> Adventure</label>
+            <label><input type="radio" name="tone" value="creative"> Creative</label>
+            <label><input type="radio" name="tone" value="unhinged"> Unhinged</label>
+            <label><input type="radio" name="tone" value="adult"> Adult 18+</label>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>Length <span id="length-readout">250 words</span></legend>
-          <input id="length" type="range" min="120" max="400" step="10" value="250">
-          <div class="picks" role="radiogroup" aria-label="Length stops">
-            <button type="button" data-length="120">120</button>
-            <button type="button" data-length="250" aria-pressed="true">250</button>
-            <button type="button" data-length="400">400</button>
+          <label class="gate"><input id="adult-ok" type="checkbox"> I am 18 or older. Adult scenes are fiction. Every character is an adult. No minors.</label>
+          <button id="advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced">+ Advanced settings</button>
+          <div id="advanced" class="advanced" hidden>
+            <fieldset>
+              <legend>Detail</legend>
+              <div class="picks" role="radiogroup" aria-label="Detail">
+                <button type="button" data-group="detail" data-value="brief">Brief</button>
+                <button type="button" data-group="detail" data-value="full" aria-pressed="true">Full</button>
+                <button type="button" data-group="detail" data-value="rich">Rich</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Length <span id="length-readout">250 words</span></legend>
+              <input id="length" type="range" min="120" max="400" step="10" value="250">
+              <div class="picks" role="radiogroup" aria-label="Length stops">
+                <button type="button" data-length="120">120</button>
+                <button type="button" data-length="250" aria-pressed="true">250</button>
+                <button type="button" data-length="400">400</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Senses</legend>
+              <div class="picks" role="radiogroup" aria-label="Senses">
+                <button type="button" data-group="senses" data-value="off">Off</button>
+                <button type="button" data-group="senses" data-value="some" aria-pressed="true">Some</button>
+                <button type="button" data-group="senses" data-value="rich">Rich</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Pace</legend>
+              <div class="picks" role="radiogroup" aria-label="Pace">
+                <button type="button" data-group="pace" data-value="tight">Tight</button>
+                <button type="button" data-group="pace" data-value="steady" aria-pressed="true">Steady</button>
+                <button type="button" data-group="pace" data-value="lingering">Lingering</button>
+              </div>
+            </fieldset>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>Senses</legend>
-          <div class="picks" role="radiogroup" aria-label="Senses">
-            <button type="button" data-group="senses" data-value="off">Off</button>
-            <button type="button" data-group="senses" data-value="some" aria-pressed="true">Some</button>
-            <button type="button" data-group="senses" data-value="rich">Rich</button>
+          <div class="say">
+            <input id="say" type="text" maxlength="502" placeholder="What do you do?" autocomplete="off">
+            <button id="begin" type="button">Light the lantern</button>
+            <button id="save" type="button">Save</button>
+            <button class="primary" type="submit">Do it</button>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>Pace</legend>
-          <div class="picks" role="radiogroup" aria-label="Pace">
-            <button type="button" data-group="pace" data-value="tight">Tight</button>
-            <button type="button" data-group="pace" data-value="steady" aria-pressed="true">Steady</button>
-            <button type="button" data-group="pace" data-value="lingering">Lingering</button>
-          </div>
-        </fieldset>
-      </div>
-      <div id="choices" class="choices"></div>
-      <div class="say">
-        <input id="say" type="text" maxlength="502" placeholder="What do you do?" autocomplete="off">
-        <button id="begin" type="button">Light the lantern</button>
-        <button id="save" type="button">Save</button>
-        <button id="fresh" type="button">New</button>
-        <button class="primary" type="submit">Do it</button>
-      </div>
-      <p id="error" class="error"></p>
-    </form>
-    <aside id="library" class="library" hidden>
-      <div class="library-head">
-        <p class="mark">saved on this browser</p>
-        <button id="close-library" type="button">Close</button>
-      </div>
-      <ul id="shelves"></ul>
-    </aside>
+          <p id="error" class="error"></p>
+        </form>
+      </section>
+      <section class="column" aria-labelledby="path-title">
+        <header class="col-head"><h2 id="path-title">Path</h2></header>
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+      <section class="column" aria-labelledby="choice-title">
+        <header class="col-head"><h2 id="choice-title">Choice</h2></header>
+        <p id="path-taken" class="path-taken">No path chosen yet.</p>
+        <div id="choices" class="choices"></div>
+      </section>
+      <section class="column" aria-labelledby="still-title">
+        <header class="col-head"><h2 id="still-title">Still</h2></header>
+        <div id="stills" class="stills"></div>
+      </section>
+      <section id="notes-column" class="column" hidden aria-labelledby="notes-title">
+        <header class="col-head"><h2 id="notes-title">Notes</h2></header>
+        <textarea id="notes" placeholder="A note for this deck. It stays in this browser."></textarea>
+      </section>
+    </div>
   </div>
   <script src="budget.js?h=036917b1"></script>
   <script src="library.js?h=a8b4352f"></script>
-  <script src="story.js?h=4dcacf2f"></script>
+  <script src="story.js?h=632ea8c7"></script>
 </body>
 </html>

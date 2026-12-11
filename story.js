@@ -114,11 +114,13 @@ async function illustrate(node, action, reply) {
     if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
     try {
       frame.src = await stillFrom("/api/scene", prompt);
+      pinStill(frame.src, prompt);
       frame.scrollIntoView({ block: "nearest" });
       return;
     } catch {
       try {
         frame.src = await stillFrom(direct);
+        pinStill(frame.src, prompt);
         frame.scrollIntoView({ block: "nearest" });
         return;
       } catch {
@@ -127,6 +129,31 @@ async function illustrate(node, action, reply) {
     }
   }
   frame.remove();
+}
+
+function pinStill(src, caption) {
+  const stills = document.querySelector("#stills");
+  if (!stills || !src) return;
+  const card = document.createElement("figure");
+  card.className = "still-card";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  const cap = document.createElement("figcaption");
+  cap.textContent = caption;
+  card.append(img, cap);
+  stills.prepend(card);
+}
+
+function showPath(action) {
+  const node = document.querySelector("#path-taken");
+  if (node) node.textContent = action;
+}
+
+function clearDeckExtras() {
+  document.querySelector("#stills")?.replaceChildren();
+  const taken = document.querySelector("#path-taken");
+  if (taken) taken.textContent = "No path chosen yet.";
 }
 
 function copyText(text, button) {
@@ -259,6 +286,7 @@ async function submit(text) {
   busy = true;
   showError("");
   say.value = "";
+  showPath(action);
   addBeat("user", action);
   const prompt = `${turnGuide()} The player does this: ${action}`;
   thread.push({ role: "user", content: prompt });
@@ -330,6 +358,7 @@ function paintLibrary() {
       paintLibrary();
     });
     item.append(title, meta, open, file, drop);
+    if (entry.id === storyId) item.setAttribute("aria-current", "true");
     list.appendChild(item);
   }
 }
@@ -347,7 +376,8 @@ function restore(entry) {
   }
   const last = [...thread].reverse().find((message) => message.role === "assistant");
   if (last) parseChoices(last.content);
-  document.querySelector("#library").hidden = true;
+  clearDeckExtras();
+  document.querySelector("#library").hidden = false;
   setStatus("Opened from this browser.", "ok");
 }
 
@@ -367,6 +397,7 @@ function fresh() {
   turns.textContent = "Turn 0";
   log.replaceChildren();
   choices.replaceChildren();
+  clearDeckExtras();
   showError("");
 }
 
@@ -427,6 +458,12 @@ form.addEventListener("submit", (event) => {
   submit(say.value);
 });
 
+document.querySelector("#add-column").addEventListener("click", () => {
+  const notes = document.querySelector("#notes-column");
+  notes.hidden = !notes.hidden;
+  if (!notes.hidden) notes.scrollIntoView({ inline: "end" });
+});
+
 fetch(`${ENDPOINT}/api/version`)
   .then((res) => res.json())
   .then((data) => setStatus(`Ollama ${data.version}. Narrator ready.`, "ok"))
@@ -434,3 +471,5 @@ fetch(`${ENDPOINT}/api/version`)
     setStatus("No local model.", "bad");
     showError("This story table only works on the machine running Ollama.");
   });
+
+if (shelf?.read) paintLibrary();
