@@ -91,6 +91,16 @@ function visualPrompt(action, reply) {
     .slice(0, 240);
 }
 
+async function stillFrom(url, prompt) {
+  const res = await fetch(url, prompt ? {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt }),
+  } : undefined);
+  if (!res.ok) throw new Error("still");
+  return URL.createObjectURL(await res.blob());
+}
+
 async function illustrate(node, action, reply) {
   const prompt = visualPrompt(action, reply);
   if (!prompt) return;
@@ -98,26 +108,22 @@ async function illustrate(node, action, reply) {
   frame.className = "scene-still";
   frame.alt = "";
   node.parentElement?.insertBefore(frame, node.nextSibling);
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  const direct = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512`;
+  const waits = [0, 45000];
+  for (const wait of waits) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
     try {
-      const res = await fetch("/api/scene", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      });
-      if (!res.ok) {
-        const wait = Number(res.headers.get("x-wait") || res.headers.get("retry-after") || 45);
-        if (attempt === 0) {
-          await new Promise((resolve) => setTimeout(resolve, Math.min(Math.max(wait, 16), 45) * 1000));
-          continue;
-        }
-        throw new Error("still");
-      }
-      frame.src = URL.createObjectURL(await res.blob());
+      frame.src = await stillFrom("/api/scene", prompt);
       frame.scrollIntoView({ block: "nearest" });
       return;
     } catch {
-      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 45000));
+      try {
+        frame.src = await stillFrom(direct);
+        frame.scrollIntoView({ block: "nearest" });
+        return;
+      } catch {
+        /* the free host allows one still every 45 seconds */
+      }
     }
   }
   frame.remove();
